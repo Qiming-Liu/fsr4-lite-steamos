@@ -2,6 +2,11 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [Unreleased]
+
+### ✨ Added
+- **Language:** the plugin is in Simplified Chinese when Steam is. In every other language it stays in English.
+
 ## [2.2.52] - 2026-12-19
 
 ### 🔧 Changed

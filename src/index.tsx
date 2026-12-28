@@ -6,7 +6,7 @@ import { addEventListener, definePlugin, removeEventListener } from "@decky/api"
 import { staticClasses } from "@decky/ui";
 import { getState, note, off, readLaunchOptions, resolveRunning, saveLaunchOptions, sessionCheck, sessionEnded, sessionStarted } from "./api";
 import { closeUpdates, Content } from "./panel";
-import { notify } from "./ui";
+import { notify } from "./i18n/notify";
 
 // A "4" badge for FSR 4.
 const Fsr4Icon = () => (

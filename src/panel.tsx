@@ -19,7 +19,8 @@ import {
   StateResult,
 } from "./api";
 import { errorText } from "./result";
-import { colors, confirmAction, infoRow, notify, PageHeader, statusPlaceholder } from "./ui";
+import { notify } from "./i18n/notify";
+import { colors, confirmAction, infoRow, PageHeader, statusPlaceholder } from "./ui";
 
 const NAME = "FSR 4.1 Lite";
 const KOFI = "https://ko-fi.com/steammachinelife";
