@@ -556,9 +556,9 @@ class Flow(unittest.TestCase):
             r = self.run_(self.p.enable_game(2246340, ""))
         self.assertTrue(r["ok"], r)
         fetch.assert_called_once()
-        self.assertEqual(r["launch_options"], "WINEDLLOVERRIDES=dxgi=n,b;dinput8=n,b %command%")
+        self.assertEqual(r["launch_options"], 'WINEDLLOVERRIDES="dxgi=n,b;dinput8=n,b" %command%')
         self.assertTrue(os.path.isfile(os.path.join(mhw, "dinput8.dll")))
-        r = self.run_(self.p.disable_game(2246340, "WINEDLLOVERRIDES=dxgi=n,b;dinput8=n,b %command%"))
+        r = self.run_(self.p.disable_game(2246340, 'WINEDLLOVERRIDES="dxgi=n,b;dinput8=n,b" %command%'))
         self.assertEqual(r["launch_options"], "")
         self.assertEqual(sorted(os.listdir(mhw)), ["MonsterHunterWilds.exe", "amd_fidelityfx_dx12.dll"])
 

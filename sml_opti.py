@@ -1190,18 +1190,33 @@ SKIPPED_PROVEN = ("OptiScaler didn't load this session, but it has loaded in thi
                   "the setup stays as it is. If it keeps happening, open Check setup.")
 
 
+_QUOTED = r"""(?:"[^"]*"|'[^']*')"""
+_OVERRIDES = re.compile(rf"""(?<!\S)WINEDLLOVERRIDES=((?:{_QUOTED}|[^\s"'])*)""")
+
+
+def _override_entries(value):
+    return [e.strip() for e in re.sub("[\"']", "", value).split(";") if e.strip()]
+
+
+def _overrides(entries):
+    """Steam runs launch options in a shell, where a ; outside quotes ends the command: two overrides or more need them."""
+    value = ";".join(entries)
+    return f'WINEDLLOVERRIDES="{value}"' if ";" in value else f"WINEDLLOVERRIDES={value}"
+
+
 def with_override(options, proxy):
     """Steam launch options with OptiScaler's override added (merged into an existing WINEDLLOVERRIDES)."""
     options = (options or "").strip()
     name = os.path.splitext(proxy)[0]
-    words = options.split()
-    for i, w in enumerate(words):
-        if w.startswith("WINEDLLOVERRIDES="):
-            value = w.split("=", 1)[1].strip('"')
-            if re.search(rf"(^|;){re.escape(name)}=", value):
+    found = _OVERRIDES.search(options)
+    if found:
+        entries = _override_entries(found[1])
+        if any(e.startswith(f"{name}=") for e in entries):
+            if ";" not in re.sub(_QUOTED, "", found[1]):
                 return options
-            words[i] = f"WINEDLLOVERRIDES={value};{name}=n,b" if value else f"WINEDLLOVERRIDES={name}=n,b"
-            return " ".join(words)
+        else:
+            entries.append(f"{name}=n,b")
+        return options[:found.start()] + _overrides(entries) + options[found.end():]
     if "%command%" in options:
         return f"{override_word(proxy)} {options}"
     return f"{override_word(proxy)} %command% {options}".strip()
@@ -1213,15 +1228,12 @@ def without_override(options, proxy, original=None):
     name = os.path.splitext(proxy)[0]
     if original and re.search(rf"""WINEDLLOVERRIDES=["']?([^\s"']*;)?{re.escape(name)}=""", original, re.I):
         return options
-    out = []
-    for w in (options or "").split():
-        if w.startswith("WINEDLLOVERRIDES="):
-            parts = [p for p in w.split("=", 1)[1].strip('"').split(";") if p and p != f"{name}=n,b"]
-            if parts:
-                out.append("WINEDLLOVERRIDES=" + ";".join(parts))
-            continue
-        out.append(w)
-    result = " ".join(out)
+    result = (options or "").strip()
+    for found in reversed(list(_OVERRIDES.finditer(result))):
+        entries = [e for e in _override_entries(found[1]) if e != f"{name}=n,b"]
+        before, after = result[:found.start()], result[found.end():]
+        result = before + _overrides(entries) + after if entries else before + after.lstrip()
+    result = result.strip()
     if original is not None and result.strip() in ("%command%", "") and (original or "").strip() in ("", "%command%"):
         return original
     return result
