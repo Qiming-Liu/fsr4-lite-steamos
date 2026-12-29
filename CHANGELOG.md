@@ -2,15 +2,17 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
-## [Unreleased]
+## [2.2.53] - 2026-12-29
+
+### ✨ Added
+- **Language:** the plugin is in Simplified Chinese when Steam is. In every other language it stays in English. Thanks
+  to Qiming-Liu, who wrote the translation.
 
 ### 🐛 Fixed
-- **Launch options:** with two DLL overrides, `WINEDLLOVERRIDES` is now written in quotes. Steam runs launch options
-  in a shell, so without them the part after `;` was cut off and neither override reached the game (Capcom RE Engine
-  games with REFramework, or games where another plugin already set an override). Single quotes from other plugins are
-  read too, and uninstalling takes our override out of them.
-### ✨ Added
-- **Language:** the plugin is in Simplified Chinese when Steam is. In every other language it stays in English.
+- **Launch options:** games that need two DLL overrides (Capcom RE Engine games with REFramework, or games where
+  another plugin already set one) got neither, because Steam cut the line off at the `;`. The overrides are now written
+  in quotes. If one of these games is already set up, uninstall FSR 4.1 Lite from it and install it again to get the
+  corrected line. Thanks to Qiming-Liu for finding and fixing this.
 
 ## [2.2.52] - 2026-12-19
 
