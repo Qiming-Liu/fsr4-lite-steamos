@@ -9,6 +9,8 @@ All notable changes to FSR 4.1 Lite, newest first.
   in a shell, so without them the part after `;` was cut off and neither override reached the game (Capcom RE Engine
   games with REFramework, or games where another plugin already set an override). Single quotes from other plugins are
   read too, and uninstalling takes our override out of them.
+### ✨ Added
+- **Language:** the plugin is in Simplified Chinese when Steam is. In every other language it stays in English.
 
 ## [2.2.52] - 2026-12-19
 
