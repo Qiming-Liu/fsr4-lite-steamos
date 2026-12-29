@@ -2,6 +2,14 @@
 
 All notable changes to FSR 4.1 Lite, newest first.
 
+## [Unreleased]
+
+### 🐛 Fixed
+- **Launch options:** with two DLL overrides, `WINEDLLOVERRIDES` is now written in quotes. Steam runs launch options
+  in a shell, so without them the part after `;` was cut off and neither override reached the game (Capcom RE Engine
+  games with REFramework, or games where another plugin already set an override). Single quotes from other plugins are
+  read too, and uninstalling takes our override out of them.
+
 ## [2.2.52] - 2026-12-19
 
 ### 🔧 Changed

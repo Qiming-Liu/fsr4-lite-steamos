@@ -1062,9 +1062,18 @@ class LaunchOptions(unittest.TestCase):
         self.assertEqual(O.with_override("", "dxgi.dll"), "WINEDLLOVERRIDES=dxgi=n,b %command%")
         self.assertEqual(O.with_override("%command% -dx12", "dxgi.dll"), "WINEDLLOVERRIDES=dxgi=n,b %command% -dx12")
         merged = O.with_override("WINEDLLOVERRIDES=foo=n %command%", "winmm.dll")
-        self.assertEqual(merged, "WINEDLLOVERRIDES=foo=n;winmm=n,b %command%")
+        self.assertEqual(merged, 'WINEDLLOVERRIDES="foo=n;winmm=n,b" %command%')
         self.assertEqual(O.without_override(merged, "winmm.dll"), "WINEDLLOVERRIDES=foo=n %command%")
         self.assertEqual(O.without_override("WINEDLLOVERRIDES=dxgi=n,b %command%", "dxgi.dll", ""), "")
+        # Another plugin's single quotes, and options an earlier version left unquoted
+        single = O.with_override("WINEDLLOVERRIDES='winmm=n,b' %command%", "dxgi.dll")
+        self.assertEqual(single, 'WINEDLLOVERRIDES="winmm=n,b;dxgi=n,b" %command%')
+        self.assertEqual(O.without_override("WINEDLLOVERRIDES='dxgi=n,b;version=n,b' %command%", "dxgi.dll", ""),
+                         "WINEDLLOVERRIDES=version=n,b %command%")
+        for broken in ("WINEDLLOVERRIDES=dxgi=n,b;dinput8=n,b %command%", "WINEDLLOVERRIDES='dxgi=n,b';dinput8=n,b %command%"):
+            self.assertEqual(O.with_override(broken, "dxgi.dll"), 'WINEDLLOVERRIDES="dxgi=n,b;dinput8=n,b" %command%')
+        trainer = "WINEDLLOVERRIDES=dxgi=n,b CMD=~/\"a  b.bat 'c  d.exe'\" %command%"  # spaces in the rest stay
+        self.assertEqual(O.without_override(trainer, "dxgi.dll", ""), "CMD=~/\"a  b.bat 'c  d.exe'\" %command%")
 
     def test_an_override_the_player_already_had_stays(self):
         # GTA SA, 2026-11-10: the player's own dxgi=n,b (for ReShade) was taken out when FSR 4.1 Lite was uninstalled
